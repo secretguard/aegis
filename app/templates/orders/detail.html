@@ -1,0 +1,145 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+<div class="container">
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<h2 class="mb-0">Order #{{ order.id }}</h2>
+
+<span class="badge bg-primary-soft text-primary">{{ order.status }}</span>
+
+</div>
+
+<div class="row">
+
+<div class="col-lg-7">
+
+<div class="card border-0 shadow-card rounded-card mb-4">
+
+<div class="card-body p-0">
+
+<table class="table align-middle mb-0">
+
+<thead>
+<tr>
+<th class="ps-4">Product</th>
+<th>Price</th>
+<th>Qty</th>
+<th class="pe-4">Subtotal</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for item in order.items %}
+
+<tr>
+
+<td class="ps-4">{{ item.product_name }}</td>
+
+<td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+
+<td>{{ item.quantity }}</td>
+
+<td class="pe-4">₹{{ "%.2f"|format(item.subtotal) }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-lg-5">
+
+<div class="card border-0 shadow-card rounded-card mb-4">
+
+<div class="card-body p-4">
+
+<h5 class="mb-3">Shipping Address</h5>
+
+<p class="mb-1">{{ order.shipping_name }}</p>
+
+<p class="mb-1">{{ order.shipping_address }}</p>
+
+<p class="mb-0">{{ order.shipping_city }}, {{ order.shipping_postal_code }}</p>
+
+</div>
+
+</div>
+
+<div class="card border-0 shadow-card rounded-card">
+
+<div class="card-body p-4 d-flex justify-content-between">
+
+<strong>Total</strong>
+
+<strong>₹{{ "%.2f"|format(order.total) }}</strong>
+
+</div>
+
+</div>
+
+{% if order.delivery_instructions %}
+
+<div class="card border-0 shadow-card rounded-card mt-3">
+
+<div class="card-body p-4">
+
+<h5 class="mb-2">Delivery Instructions</h5>
+
+{# ------------------------------------------------------------------
+   INTENTIONALLY VULNERABLE (CWE-79: Stored Cross-Site Scripting)
+   ------------------------------------------------------------------
+   The |safe filter disables Jinja2's default HTML autoescaping for
+   this field. Whatever is stored in order.delivery_instructions is
+   rendered directly into the page HTML without encoding.
+
+   This payload executes in the browser session of WHOEVER views this
+   order detail page -- including an admin viewing it via
+   /admin/orders/<id>. Because it runs with the viewer's session and
+   privileges, a payload here could perform actions as the admin (e.g.
+   a forged request to /admin/products/<id>/deactivate), not just
+   display an alert box.
+
+   Lab payload (submit at checkout as delivery instructions):
+     <script>alert('XSS: this would run as the admin viewing this order')</script>
+
+   A later lab should fix this by removing the |safe filter:
+     {{ order.delivery_instructions }}
+   Jinja2's default autoescaping then converts < > " ' & to HTML
+   entities, rendering the payload as visible text, not executable code.
+   ------------------------------------------------------------------#}
+<p class="mb-0">{{ order.delivery_instructions|safe }}</p>
+
+</div>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+<a href="/orders" class="btn btn-outline-primary">Back to My Orders</a>
+
+</div>
+
+</section>
+
+{% endblock %}

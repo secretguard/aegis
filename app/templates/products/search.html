@@ -1,0 +1,91 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+
+<h2>
+
+Search Results
+
+</h2>
+
+{% if query %}
+
+<p class="text-muted">
+
+{{ results|length }} result(s) found for "{{ query }}".
+
+</p>
+
+{% else %}
+
+<p class="text-muted">
+
+Enter a search term to find products.
+
+</p>
+
+{% endif %}
+
+{% if results %}
+
+<div class="card shadow-card rounded-card border-0 mt-4">
+
+<div class="card-body p-0">
+
+<table class="table align-middle mb-0">
+
+<thead>
+<tr>
+<th class="ps-4">id</th>
+<th>name</th>
+<th>slug</th>
+<th>description</th>
+<th>price</th>
+<th class="pe-4">stock</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for row in results %}
+
+<tr>
+
+<td class="ps-4">{{ row[0] }}</td>
+
+<td>{{ row[1] }}</td>
+
+<td>{{ row[2] }}</td>
+
+<td>{{ row[3] }}</td>
+
+<td>{{ row[4] }}</td>
+
+<td class="pe-4">{{ row[5] }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% elif query %}
+
+<p class="text-muted mt-4">No products matched your search.</p>
+
+{% endif %}
+
+</section>
+
+{% endblock %}

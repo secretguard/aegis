@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+<div class="container">
+
+<div class="row">
+
+<div class="col-lg-5">
+
+<div class="product-image rounded-card shadow-card">
+
+<i class="bi bi-box-seam"></i>
+
+</div>
+
+</div>
+
+<div class="col-lg-7">
+
+{% if product.stock > 0 %}
+
+<span class="badge bg-success">
+
+In Stock
+
+</span>
+
+{% else %}
+
+<span class="badge bg-danger">
+
+Out of Stock
+
+</span>
+
+{% endif %}
+
+<span class="badge bg-primary-soft text-primary">
+
+{{ product.category.name }}
+
+</span>
+
+<h1 class="mt-3">
+
+{{ product.name }}
+
+</h1>
+
+<p class="lead">
+
+{{ product.description }}
+
+</p>
+
+<h2 class="text-primary mb-4">
+
+₹{{ "%.2f"|format(product.price) }}
+
+</h2>
+
+<div class="row mb-4">
+
+<div class="col-4">
+
+<input
+type="number"
+class="form-control"
+value="1"
+min="1"
+max="{{ product.stock }}">
+
+</div>
+
+<div class="col">
+
+<button class="btn btn-primary w-100" {% if product.stock == 0 %}disabled{% endif %}>
+
+<i class="bi bi-cart-plus"></i>
+
+Add to Cart
+
+</button>
+
+</div>
+
+</div>
+
+<hr>
+
+<h4>
+
+Description
+
+</h4>
+
+<p>
+
+{{ product.description }}
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+{% endblock %}

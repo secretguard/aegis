@@ -1,0 +1,69 @@
+services:
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    container_name: aegis-nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - flask
+    volumes:
+      - ./app:/app
+    restart: unless-stopped
+
+  flask:
+    build:
+      context: .
+      dockerfile: docker/flask/Dockerfile
+    container_name: aegis-flask
+    environment:
+      - PYTHONPATH=/app
+    env_file:
+      - .env.example
+    volumes:
+      - ./app:/app
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:11
+    container_name: aegis-db
+
+    environment:
+      MYSQL_DATABASE: aegis
+      MYSQL_USER: aegis
+      MYSQL_PASSWORD: aegis123
+      MYSQL_ROOT_PASSWORD: root123
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./docker/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: aegis-adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: aegis-mailhog
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+
+volumes:
+
+  mariadb_data:

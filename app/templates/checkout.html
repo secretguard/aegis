@@ -1,0 +1,170 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+<div class="container">
+
+<h2 class="mb-4">Checkout</h2>
+
+
+<div class="row">
+
+<div class="col-lg-7">
+
+<div class="card border-0 shadow-card rounded-card mb-4">
+
+<div class="card-body p-4">
+
+<h5 class="mb-3">Shipping Details</h5>
+
+<form method="POST" action="/checkout">
+
+{{ form.hidden_tag() }}
+
+<div class="mb-3">
+
+{{ form.shipping_name.label(class="form-label") }}
+
+{{ form.shipping_name(class="form-control") }}
+
+{% for error in form.shipping_name.errors %}
+<div class="text-danger small">{{ error }}</div>
+{% endfor %}
+
+</div>
+
+<div class="mb-3">
+
+{{ form.shipping_address.label(class="form-label") }}
+
+{{ form.shipping_address(class="form-control") }}
+
+{% for error in form.shipping_address.errors %}
+<div class="text-danger small">{{ error }}</div>
+{% endfor %}
+
+</div>
+
+<div class="row">
+
+<div class="col-md-8 mb-3">
+
+{{ form.shipping_city.label(class="form-label") }}
+
+{{ form.shipping_city(class="form-control") }}
+
+{% for error in form.shipping_city.errors %}
+<div class="text-danger small">{{ error }}</div>
+{% endfor %}
+
+</div>
+
+<div class="col-md-4 mb-3">
+
+{{ form.shipping_postal_code.label(class="form-label") }}
+
+{{ form.shipping_postal_code(class="form-control") }}
+
+{% for error in form.shipping_postal_code.errors %}
+<div class="text-danger small">{{ error }}</div>
+{% endfor %}
+
+</div>
+
+</div>
+
+<div class="mb-3">
+
+{{ form.delivery_instructions.label(class="form-label") }}
+
+{{ form.delivery_instructions(class="form-control", rows="3", placeholder="Any special delivery notes? (optional)") }}
+
+{% for error in form.delivery_instructions.errors %}
+<div class="text-danger small">{{ error }}</div>
+{% endfor %}
+
+</div>
+
+<hr>
+
+<h5 class="mb-3">Payment</h5>
+
+<p class="text-muted small">
+This is a training environment. Use any 16-digit test number
+(e.g. 4111111111111111). Card details are validated only and are
+not stored.
+</p>
+
+<div class="mb-4">
+
+{{ form.card_number.label(class="form-label") }}
+
+{{ form.card_number(class="form-control", placeholder="16 digit test card number") }}
+
+{% for error in form.card_number.errors %}
+<div class="text-danger small">{{ error }}</div>
+{% endfor %}
+
+</div>
+
+{{ form.submit(class="btn btn-primary w-100") }}
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-lg-5">
+
+<div class="card border-0 shadow-card rounded-card">
+
+<div class="card-body p-4">
+
+<h5 class="mb-3">Order Summary</h5>
+
+<ul class="list-unstyled mb-3">
+
+{% for item in cart.items %}
+
+<li class="d-flex justify-content-between mb-2">
+
+<span>{{ item.product.name }} × {{ item.quantity }}</span>
+
+<span>₹{{ "%.2f"|format(item.subtotal) }}</span>
+
+</li>
+
+{% endfor %}
+
+</ul>
+
+<hr>
+
+<div class="d-flex justify-content-between">
+
+<strong>Total</strong>
+
+<strong>₹{{ "%.2f"|format(cart.total) }}</strong>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+{% endblock %}

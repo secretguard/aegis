@@ -1,0 +1,183 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+<div class="container">
+
+<h2 class="mb-4">Your Cart</h2>
+
+
+{% if cart.items %}
+
+<div class="card shadow-card rounded-card border-0">
+
+<div class="card-body p-0">
+
+<table class="table align-middle mb-0">
+
+<thead>
+<tr>
+<th class="ps-4">Product</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Subtotal</th>
+<th class="text-end pe-4">Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for item in cart.items %}
+
+<tr>
+
+<td class="ps-4">
+
+<a href="/products/{{ item.product.id }}" class="text-decoration-none text-dark">
+
+{{ item.product.name }}
+
+</a>
+
+</td>
+
+<td>₹{{ "%.2f"|format(item.product.price) }}</td>
+
+<td style="max-width: 120px;">
+
+<form method="POST" action="/cart/update/{{ item.id }}" class="d-flex gap-2">
+
+{{ csrf_form.hidden_tag() }}
+
+<input
+type="number"
+name="quantity"
+value="{{ item.quantity }}"
+min="0"
+max="{{ item.product.stock }}"
+class="form-control form-control-sm">
+
+<button class="btn btn-sm btn-outline-primary">Update</button>
+
+</form>
+
+</td>
+
+<td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+
+<td class="text-end pe-4">
+
+<form method="POST" action="/cart/remove/{{ item.id }}">
+
+{{ csrf_form.hidden_tag() }}
+
+<button class="btn btn-sm btn-outline-danger">Remove</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4">
+
+<a href="/products" class="btn btn-outline-primary">Continue Shopping</a>
+
+<div class="text-end">
+
+<h4 class="mb-2">Total: ₹{{ "%.2f"|format(cart.total) }}</h4>
+
+<a href="/checkout" class="btn btn-primary">Proceed to Checkout</a>
+
+</div>
+
+</div>
+
+{% else %}
+
+<div class="text-center py-5">
+
+<p class="text-muted">Your cart is empty.</p>
+
+<a href="/products" class="btn btn-primary">Browse Products</a>
+
+</div>
+
+{% endif %}
+
+<hr class="mt-5">
+
+<div class="row mt-4">
+
+<div class="col-md-6">
+
+<div class="card border-0 shadow-card rounded-card">
+
+<div class="card-body p-4">
+
+<h5 class="mb-1">Export Cart</h5>
+<p class="text-muted small mb-3">Save your cart to restore it later (or on another device).</p>
+
+<form method="POST" action="/cart/export">
+{{ csrf_form.hidden_tag() }}
+<button type="submit" class="btn btn-outline-secondary btn-sm">
+<i class="bi bi-download"></i> Export Cart
+</button>
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-6">
+
+<div class="card border-0 shadow-card rounded-card">
+
+<div class="card-body p-4">
+
+<h5 class="mb-1">Import Cart</h5>
+<p class="text-muted small mb-2">Paste a previously exported cart string below.</p>
+
+{# INTENTIONALLY VULNERABLE: this form posts to /cart/import which calls
+   pickle.loads() on the submitted data. See CWE-502 comment in that route. #}
+<form method="POST" action="/cart/import">
+{{ csrf_form.hidden_tag() }}
+<textarea
+  name="cart_data"
+  class="form-control form-control-sm mb-2"
+  rows="3"
+  placeholder="Paste exported cart string here..."></textarea>
+<button type="submit" class="btn btn-outline-secondary btn-sm">
+<i class="bi bi-upload"></i> Import Cart
+</button>
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+{% endblock %}
