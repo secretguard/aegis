@@ -23,30 +23,6 @@ class Order(db.Model):
 
     total = db.Column(db.Numeric(10, 2), nullable=False)
 
-    # ------------------------------------------------------------------
-    # INTENTIONALLY VULNERABLE (CWE-79: Stored Cross-Site Scripting)
-    # ------------------------------------------------------------------
-    # This field is stored verbatim (no HTML sanitization) and rendered
-    # with Jinja2's |safe filter in orders/detail.html, which is shared
-    # by both the customer-facing /orders/<id> route AND the admin-facing
-    # /admin/orders/<id> route.
-    #
-    # A customer can submit a script payload here at checkout, e.g.:
-    #   <script>alert('XSS: executing as the viewer of this order')</script>
-    #
-    # This payload executes in the browser session of WHOEVER views this
-    # order detail page -- including an admin viewing it via
-    # /admin/orders/<id>. Because it runs with the viewer's session and
-    # privileges, a payload here could perform actions as the admin (e.g.
-    # a forged request to /admin/products/<id>/deactivate), not just
-    # display an alert box.
-    #
-    # A later lab should fix this by:
-    #   1. Removing the |safe filter from the delivery_instructions render
-    #      in orders/detail.html (Jinja2 autoescaping then handles it), OR
-    #   2. Sanitizing the field at write time using a library like bleach:
-    #      import bleach; order.delivery_instructions = bleach.clean(value)
-    # ------------------------------------------------------------------
     delivery_instructions = db.Column(db.Text, nullable=True)
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

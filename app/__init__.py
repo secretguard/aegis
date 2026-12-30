@@ -91,15 +91,6 @@ def create_app(test_config=None):
         logger.error("500 Internal Server Error: %s — %s", request.path, str(error))
         db.session.rollback()  # Ensure no broken transaction is left open
         
-        # ------------------------------------------------------------------
-        # INTENTIONALLY VULNERABLE (when enabled): Verbose Error Disclosure
-        # ------------------------------------------------------------------
-        # Werkzeug's interactive debugger only attaches under `flask run`, not
-        # under gunicorn workers (which this container uses). To ensure this
-        # lab works in the deployed Docker environment without re-architecting
-        # the container, we manually check the config and leak the traceback
-        # as plain text if SHOW_DEBUG_ERRORS is true.
-        # ------------------------------------------------------------------
         if app.config.get("SHOW_DEBUG_ERRORS"):
             import traceback
             tb = "".join(traceback.format_exception(type(error), error, error.__traceback__))
@@ -167,39 +158,6 @@ def create_app(test_config=None):
         results = []
 
         if query:
-            # ------------------------------------------------------------------
-            # INTENTIONALLY VULNERABLE (CWE-89: SQL Injection)
-            # ------------------------------------------------------------------
-            # The user-supplied {query} is interpolated directly into raw SQL via
-            # an f-string with no sanitization. This allows UNION-based injection.
-            #
-            # Exploit payload (enter in the navbar search box):
-            #   x' UNION SELECT id, email, password, role, 0, 0 FROM users #
-            #
-            # The '#' is a MariaDB/MySQL line-comment that requires no trailing
-            # space. Alternatively, use '-- ' (dash-dash-space) as the comment
-            # terminator -- lstrip() preserves the trailing space in the payload.
-            #
-            # This payload chains with CWE-256 (plaintext passwords) to leak all
-            # user credentials directly into the search results table.
-            #
-            # Implementation note: db.engine.raw_connection() obtains a bare
-            # pymysql connection. cursor.execute(sql) with no args argument skips
-            # pymysql's mogrify/%s-interpolation entirely (see pymysql source:
-            # mogrify only applies '%' formatting when args is not None). This
-            # is the only path that sends the raw f-string to MariaDB unchanged,
-            # preserving both the '%' LIKE wildcards and the comment terminator.
-            # db.text() and exec_driver_sql() both trigger mogrify even without
-            # bound parameters and corrupt the '%' characters in the payload.
-            #
-            # A later lab should fix this by parameterizing the query:
-            #   raw_sql = ("SELECT id, name, slug, description, price, stock "
-            #              "FROM products "
-            #              "WHERE is_active = 1 AND name LIKE :q")
-            #   results = db.session.execute(
-            #       db.text(raw_sql), {"q": f"%{query.strip()}%"}
-            #   ).fetchall()
-            # ------------------------------------------------------------------
             raw_sql = (
                 "SELECT id, name, slug, description, price, stock "
                 "FROM products "
@@ -242,34 +200,6 @@ def create_app(test_config=None):
     @app.route("/cart/add/<int:product_id>", methods=["POST"])
     @login_required
     def cart_add(product_id):
-        # ------------------------------------------------------------------
-        # INTENTIONALLY VULNERABLE (CWE-352: Cross-Site Request Forgery)
-        # ------------------------------------------------------------------
-        # CSRF token validation has been removed from this route. The
-        # Flask-WTF CSRF check (csrf_form.validate_on_submit()) that exists
-        # on cart_update, cart_remove, and all admin routes is intentionally
-        # absent here.
-        #
-        # A malicious external page (e.g. one the victim is tricked into
-        # visiting while logged into Aegis) can auto-submit an HTML form
-        # pointing at /cart/add/<product_id>:
-        #
-        #   <form action="http://localhost:8080/cart/add/1" method="POST">
-        #     <input type="hidden" name="quantity" value="1">
-        #   </form>
-        #   <script>document.forms[0].submit();</script>
-        #
-        # The browser automatically includes the victim's session cookie
-        # on the POST request (SameSite=Lax does NOT block form POSTs from
-        # top-level navigations). The request succeeds with no token.
-        # See docs/csrf-poc.html for the standalone instructor PoC.
-        #
-        # A later lab should fix this by restoring:
-        #   csrf_form = FlaskForm()
-        #   if not csrf_form.validate_on_submit():
-        #       flash("Invalid request. Please try again.", "danger")
-        #       return redirect(url_for("product_details", id=product_id))
-        # ------------------------------------------------------------------
 
         product = Product.query.filter_by(id=product_id, is_active=True).first_or_404()
 
@@ -372,36 +302,6 @@ def create_app(test_config=None):
     @app.route("/cart/import", methods=["POST"])
     @login_required
     def cart_import():
-        # ------------------------------------------------------------------
-        # INTENTIONALLY VULNERABLE (CWE-502: Deserialization of Untrusted Data)
-        # ------------------------------------------------------------------
-        # The user-supplied base64 string is decoded and passed directly to
-        # pickle.loads() with NO type-checking or validation before acting
-        # on the result.
-        #
-        # pickle.loads() on attacker-controlled input can execute arbitrary
-        # Python code during deserialization via __reduce__. This is
-        # fundamentally different from (and worse than) a data-validation
-        # bug: the code executes BEFORE any application logic has a chance
-        # to inspect or reject the data.
-        #
-        # Proof-of-concept malicious payload (generates /tmp/pwned.txt):
-        #   import pickle, base64, os
-        #   class Exploit:
-        #       def __reduce__(self):
-        #           return (os.system, ("touch /tmp/pwned.txt",))
-        #   print(base64.b64encode(pickle.dumps(Exploit())).decode())
-        #
-        # Paste the output of the above into the "Import Cart" textarea and
-        # submit. /tmp/pwned.txt will appear inside the running container.
-        #
-        # A later lab should fix this by:
-        #   1. Replacing pickle with json.loads() (which cannot execute code):
-        #      cart_data = json.loads(base64.b64decode(raw_data))
-        #   2. Validating the decoded structure before use (type-check each
-        #      item for expected keys and value types).
-        #   3. Never accepting serialized Python objects from user input.
-        # ------------------------------------------------------------------
         import pickle
         import base64
 
@@ -417,8 +317,7 @@ def create_app(test_config=None):
 
         try:
             decoded = base64.b64decode(raw_data)
-            # VULNERABLE: pickle.loads() on user-controlled input
-            cart_data = pickle.loads(decoded)  # noqa: S301
+            cart_data = pickle.loads(decoded)
 
             cart = get_or_create_cart()
             # Clear existing items first
@@ -480,8 +379,6 @@ def create_app(test_config=None):
                 shipping_address=form.shipping_address.data,
                 shipping_city=form.shipping_city.data,
                 shipping_postal_code=form.shipping_postal_code.data,
-                # Stored verbatim -- no sanitization. See CWE-79 comment in
-                # Order model and in orders/detail.html template.
                 delivery_instructions=form.delivery_instructions.data or None,
                 total=cart.total,
             )
@@ -529,21 +426,6 @@ def create_app(test_config=None):
 
     # ------------------------------------------------------------------
     # Admin routes
-    # ----------------------------------------------------------------
-    # INTENTIONALLY VULNERABLE (CWE-862: Missing Authorization)
-    # ----------------------------------------------------------------
-    # Every route below requires @login_required, but none of them
-    # check whether current_user.role == "admin". Any authenticated
-    # user -- not just admins -- can currently reach these routes and
-    # manage products or view every customer's orders. This is
-    # deliberate for a course lab on broken access control. A later
-    # lab should add a check such as:
-    #
-    #   if current_user.role != "admin":
-    #       abort(403)
-    #
-    # either inline in each view, or via a reusable @admin_required
-    # decorator wrapping @login_required.
     # ------------------------------------------------------------------
 
     def generate_unique_slug(name, existing_id=None):
@@ -862,7 +744,7 @@ def create_app(test_config=None):
 
         print("Seed complete:")
         print("  - Admin user    (email: test@aegistest.com / password: Password123!)")
-        print("  - Customer user (email: customer@aegistest.com / password: Password123!) - use this for testing CWE-862")
+        print("  - Customer user (email: customer@aegistest.com / password: Password123!)")
         print(f"  - {len(categories_data)} categories")
         print(f"  - {len(products_data)} products")
 
