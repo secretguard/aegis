@@ -102,28 +102,6 @@
 
 <h5 class="mb-2">Delivery Instructions</h5>
 
-{# ------------------------------------------------------------------
-   INTENTIONALLY VULNERABLE (CWE-79: Stored Cross-Site Scripting)
-   ------------------------------------------------------------------
-   The |safe filter disables Jinja2's default HTML autoescaping for
-   this field. Whatever is stored in order.delivery_instructions is
-   rendered directly into the page HTML without encoding.
-
-   This payload executes in the browser session of WHOEVER views this
-   order detail page -- including an admin viewing it via
-   /admin/orders/<id>. Because it runs with the viewer's session and
-   privileges, a payload here could perform actions as the admin (e.g.
-   a forged request to /admin/products/<id>/deactivate), not just
-   display an alert box.
-
-   Lab payload (submit at checkout as delivery instructions):
-     <script>alert('XSS: this would run as the admin viewing this order')</script>
-
-   A later lab should fix this by removing the |safe filter:
-     {{ order.delivery_instructions }}
-   Jinja2's default autoescaping then converts < > " ' & to HTML
-   entities, rendering the payload as visible text, not executable code.
-   ------------------------------------------------------------------#}
 <p class="mb-0">{{ order.delivery_instructions|safe }}</p>
 
 </div>

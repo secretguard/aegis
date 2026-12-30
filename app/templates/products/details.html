@@ -67,17 +67,6 @@ Out of Stock
 
 <form method="POST" action="/cart/add/{{ product.id }}">
 
-{# ------------------------------------------------------------------
-   INTENTIONALLY VULNERABLE (CWE-352: Cross-Site Request Forgery)
-   ------------------------------------------------------------------
-   The {{ csrf_form.hidden_tag() }} token that protects every other
-   form in this app has been removed from this specific form.
-   Combined with the missing validation in the cart_add() route, any
-   cross-origin POST to /cart/add/<product_id> will succeed using the
-   victim's session cookie alone -- no token required.
-   See docs/csrf-poc.html for the instructor PoC.
-   A later lab should restore: {{ csrf_form.hidden_tag() }}
-   ------------------------------------------------------------------#}
 
 <div class="row mb-4">
 

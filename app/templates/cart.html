@@ -154,8 +154,6 @@ class="form-control form-control-sm">
 <h5 class="mb-1">Import Cart</h5>
 <p class="text-muted small mb-2">Paste a previously exported cart string below.</p>
 
-{# INTENTIONALLY VULNERABLE: this form posts to /cart/import which calls
-   pickle.loads() on the submitted data. See CWE-502 comment in that route. #}
 <form method="POST" action="/cart/import">
 {{ csrf_form.hidden_tag() }}
 <textarea
