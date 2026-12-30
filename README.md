@@ -11,7 +11,7 @@ A free, hands-on secure coding lab. One small Flask store runs on your computer 
 [![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)](#quick-start)
 
-[Quick start](#quick-start) · [What you fix](#what-you-fix) · [Walkthroughs](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme&utm_content=top)
+[Quick start](#quick-start) · [What you fix](#what-you-fix) · [Walkthroughs](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme&utm_content=top)
 
 </div>
 
@@ -58,13 +58,13 @@ Each goal points you at a flaw to find. When you are stuck, or want to check you
 
 | # | The flaw to find and fix | OWASP Top 10 | Walkthrough |
 |:---:|---|---|---|
-| 1 | A signed-in customer can open the admin pages | A01 Broken Access Control | [Guide 1](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-access) |
-| 2 | The product search trusts whatever the user types | A03 Injection | [Guide 2](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-sqli) |
-| 3 | An order note runs as code in the viewer's browser | A03 Injection (XSS) | [Guide 3](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-xss) |
-| 4 | Any one-character password is accepted | A07 Identification & Authentication Failures | [Guide 4](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-password) |
-| 5 | Passwords are stored and compared as plain text | A02 Cryptographic Failures | [Guide 5](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-plaintext) |
-| 6 | Importing a saved cart can run arbitrary code | A08 Software & Data Integrity Failures | [Guide 6](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-deser) |
-| 7 | Error pages leak a full stack trace to the browser | A05 Security Misconfiguration | [Guide 7](https://sarathg.me/secure-coding-lab.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-debug) |
+| 1 | A signed-in customer can open the admin pages | A01 Broken Access Control | [Guide 1](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-access) |
+| 2 | The product search trusts whatever the user types | A03 Injection | [Guide 2](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-sqli) |
+| 3 | An order note runs as code in the viewer's browser | A03 Injection (XSS) | [Guide 3](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-xss) |
+| 4 | Any one-character password is accepted | A07 Identification & Authentication Failures | [Guide 4](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-password) |
+| 5 | Passwords are stored and compared as plain text | A02 Cryptographic Failures | [Guide 5](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-plaintext) |
+| 6 | Importing a saved cart can run arbitrary code | A08 Software & Data Integrity Failures | [Guide 6](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-deser) |
+| 7 | Error pages leak a full stack trace to the browser | A05 Security Misconfiguration | [Guide 7](https://sarathg.me/aegis.html?utm_source=github&utm_medium=referral&utm_campaign=aegis-readme#f-debug) |
 
 The walkthroughs live on the site, not in this repository, so working through them is a real exercise rather than a copy-and-paste. Finish them all and the same store becomes one you would be comfortable shipping.
 
