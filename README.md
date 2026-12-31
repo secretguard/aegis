@@ -40,8 +40,8 @@ Then open the store and the tools in your browser:
 
 | Service | Address | What it is |
 |---|---|---|
-| The store | http://localhost:8080 | The app you work on |
-| Adminer | http://localhost:8081 | Browse the database (server `mariadb`, user `aegis`, password `aegis123`) |
+| The store | http://localhost:5002 | The app you work on |
+| Adminer | http://localhost:5003 | Browse the database (server `mariadb`, user `aegis`, password `aegis123`) |
 
 Two accounts are seeded for you:
 
@@ -88,7 +88,7 @@ The store uses Flask, SQLAlchemy and MariaDB. When you edit a file in `app/`, th
 | Problem | Fix |
 |---|---|
 | `Cannot connect to the Docker daemon` | Start Docker Desktop, or run `sudo systemctl start docker` on Linux. |
-| Port 8080 or 8081 already in use | Change the left-hand number in `docker-compose.yml` (for example `127.0.0.1:8090:80`) and use that port. |
+| Port 5002 or 5003 already in use | Change the left-hand number in `docker-compose.yml` (for example `127.0.0.1:5012:80`) and use that port. |
 | The store shows a database error on first load | The database is still starting. Wait a few seconds and reload. |
 
 ## Contributing
