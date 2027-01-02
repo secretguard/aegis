@@ -6,6 +6,8 @@
 
 A free, hands-on secure coding lab. One small Flask store runs on your computer with seven real mistakes built into its code. You find each one, repair the code, and reload to check it is gone.
 
+Listed in the [OWASP Vulnerable Web Applications Directory](https://vwad.owasp.org/app/aegis/).
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![OWASP Top 10](https://img.shields.io/badge/OWASP-Top%2010-black?logo=owasp)](https://owasp.org/www-project-top-ten/)
 [![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
